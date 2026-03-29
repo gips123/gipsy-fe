@@ -77,7 +77,7 @@ export default function Home() {
       } catch {
         /* kamera/stream bisa offline */
       }
-    }, 20_000);
+    }, 5_000);
     return () => clearInterval(id);
   }, []);
 
@@ -203,7 +203,7 @@ export default function Home() {
         </div>
       )} */}
 
-      <div className="w-full max-w-lg mb-4 space-y-3">
+      {/* <div className="w-full max-w-lg mb-4 space-y-3">
         {(micOn || liveCaption || isSttWorking || isBrainStreaming) && (
           <div
             className={`rounded-2xl border px-4 py-3 text-sm min-h-[3rem] flex items-center transition-colors ${
@@ -232,7 +232,7 @@ export default function Home() {
         {voiceError && (
           <p className="text-amber-400/90 text-xs text-center px-2">{voiceError}</p>
         )}
-      </div>
+      </div> */}
 
       <div className="w-full max-w-lg mb-8">
         <form onSubmit={handleSpeakForm} className="flex w-full items-center gap-3 rounded-2xl bg-gray-800/80 p-3 shadow-xl backdrop-blur-sm border border-gray-700/50">
