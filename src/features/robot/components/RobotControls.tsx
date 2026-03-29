@@ -1,6 +1,6 @@
 "use client";
 
-import { Expression } from "../types";
+import { Expression } from "../types/robot.types";
 import { Dispatch, SetStateAction } from "react";
 
 interface ManualControlsProps {
@@ -29,8 +29,8 @@ export default function ManualControls({
                         setExpression(exp);
                     }}
                     className={`capitalize rounded-full px-5 py-2 text-sm font-bold transition-all duration-300 transform active:scale-95 ${expression === exp && !isSpeaking
-                            ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_15px_rgba(6,182,212,0.5)] scale-105 border-transparent"
-                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white border border-gray-700 hover:border-gray-500"
+                        ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_15px_rgba(6,182,212,0.5)] scale-105 border-transparent"
+                        : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white border border-gray-700 hover:border-gray-500"
                         }`}
                     disabled={isSpeaking}
                 >

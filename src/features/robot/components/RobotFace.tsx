@@ -1,25 +1,39 @@
 "use client";
 
-import { Expression } from "../types";
-import { leftEyeClass, rightEyeClass, mouthClass } from "./styles";
+import { Expression } from "../types/robot.types";
+import { leftEyeClass, rightEyeClass, mouthClass, thinkingEyeIdleClass } from "./styles";
 
 interface RobotFaceProps {
     expression: Expression;
     isSpeaking: boolean;
+    /** STT / otak / antre TTS — mati saat TTS mulai diputar. */
+    isLoading?: boolean;
 }
 
-export default function RobotCanvas({ expression, isSpeaking }: RobotFaceProps) {
+export default function RobotCanvas({ expression, isSpeaking, isLoading = false }: RobotFaceProps) {
+    const thinking = isLoading && !isSpeaking;
+
     return (
-        <div className={`relative mb-8 flex h-72 w-96 flex-col items-center justify-center rounded-[3rem] border-4 border-gray-700 bg-gray-800 shadow-2xl transition-all duration-500 ${isSpeaking ? 'shadow-[0_0_50px_rgba(34,211,238,0.4)] scale-105' : 'hover:shadow-[0_0_40px_rgba(34,211,238,0.2)]'}`}>
+        <div
+            className={`relative mb-8 flex h-72 w-96 flex-col items-center justify-center rounded-[3rem] border-4 border-gray-700 bg-gray-800 shadow-2xl transition-all duration-500 ${isSpeaking ? "shadow-[0_0_50px_rgba(34,211,238,0.4)] scale-105" : "hover:shadow-[0_0_40px_rgba(34,211,238,0.2)]"}`}
+            aria-busy={thinking}
+            aria-label={thinking ? "Robot sedang berpikir" : undefined}
+        >
 
             {/* Antennas */}
             <div className="absolute -top-16 left-1/2 flex -translate-x-1/2 flex-col items-center">
-                <div className={`h-6 w-6 rounded-full transition-colors duration-500 ${expression === 'angry' ? 'bg-red-500 shadow-[0_0_20px_red]' :
-                        expression === 'happy' ? 'bg-green-400 shadow-[0_0_20px_#4ade80]' :
-                            expression === 'surprised' ? 'bg-yellow-300 shadow-[0_0_20px_#fde047]' :
-                                expression === 'speaking' ? 'bg-cyan-400 shadow-[0_0_25px_#22d3ee] animate-pulse' :
-                                    'bg-cyan-400 shadow-[0_0_20px_#22d3ee]'
-                    }`}></div>
+                <div
+                    className={`h-6 w-6 rounded-full transition-colors duration-500 ${thinking
+                        ? "bg-violet-400 shadow-[0_0_22px_rgba(167,139,250,0.9)] animate-pulse"
+                        : expression === "angry"
+                            ? "bg-red-500 shadow-[0_0_20px_red]"
+                            : expression === "happy"
+                                ? "bg-green-400 shadow-[0_0_20px_#4ade80]"
+                                : expression === "surprised"
+                                    ? "bg-yellow-300 shadow-[0_0_20px_#fde047]"
+                                    : "bg-cyan-400 shadow-[0_0_20px_#22d3ee]"
+                        }`}
+                ></div>
                 <div className="h-10 w-2.5 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm"></div>
             </div>
 
@@ -42,36 +56,49 @@ export default function RobotCanvas({ expression, isSpeaking }: RobotFaceProps) 
                     <div className="absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 -translate-y-1/2 bg-cyan-400 opacity-20 blur-[50px] animate-pulse pointer-events-none z-0"></div>
                 )}
 
-                {/* Eyes Container */}
+                {thinking && (
+                    <div className="pointer-events-none absolute left-1/2 top-[42%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/10 blur-2xl animate-pulse z-0" aria-hidden />
+                )}
+
+                {/* Eyes Container — berpikir: bentuk idle (neutral) tapi lebih pendek */}
                 <div className="relative flex w-full justify-around px-2 pt-6 z-10">
-                    {/* Left Eye */}
                     <div className="flex h-16 w-16 items-center justify-center">
-                        <div className={`transition-all duration-500 ease-in-out ${leftEyeClass[expression]}`}></div>
+                        <div
+                            className={`transition-all duration-500 ease-in-out ${thinking ? thinkingEyeIdleClass : leftEyeClass[expression]}`}
+                        ></div>
                     </div>
-                    {/* Right Eye */}
                     <div className="flex h-16 w-16 items-center justify-center">
-                        <div className={`transition-all duration-500 ease-in-out ${rightEyeClass[expression]}`}></div>
+                        <div
+                            className={`transition-all duration-500 ease-in-out ${thinking ? thinkingEyeIdleClass : rightEyeClass[expression]}`}
+                        ></div>
                     </div>
                 </div>
 
-                {/* Mouth Container */}
+                {/* Mouth — saat berpikir: titik-titik; saat bicara: equalizer; lainnya: ekspresi */}
                 <div className="relative mb-6 flex h-16 items-center justify-center z-10">
                     {isSpeaking && (
                         <div className="absolute flex items-center justify-center gap-2">
                             <div className="h-2 w-1 animate-[bounce_1s_infinite] rounded-full bg-cyan-500/50"></div>
                             <div className="h-4 w-1 animate-[bounce_1.2s_infinite] rounded-full bg-cyan-400/50"></div>
                             <div className="h-6 w-1 animate-[bounce_0.8s_infinite] rounded-full bg-cyan-300/50"></div>
-                            <div className={`transition-all duration-100 ease-in-out ${mouthClass[expression]}`}></div>
+                            <div className={`transition-all duration-75 ease-in-out ${mouthClass[expression]} animate-[pulse_0.4s_infinite]`}></div>
                             <div className="h-6 w-1 animate-[bounce_0.9s_infinite] rounded-full bg-cyan-300/50"></div>
                             <div className="h-4 w-1 animate-[bounce_1.1s_infinite] rounded-full bg-cyan-400/50"></div>
                             <div className="h-2 w-1 animate-[bounce_1.3s_infinite] rounded-full bg-cyan-500/50"></div>
                         </div>
                     )}
 
-                    {!isSpeaking && (
-                        <div className={`transition-all duration-500 ease-in-out ${mouthClass[expression]}`}></div>
+                    {thinking && (
+                        <div className="flex translate-y-1 items-end gap-2 pb-1" aria-hidden>
+                            <span className="inline-block h-2 w-2 rounded-full bg-cyan-400/90 shadow-[0_0_8px_rgba(34,211,238,0.6)] animate-[bounce_1.1s_ease-in-out_infinite]" />
+                            <span className="inline-block h-2 w-2 rounded-full bg-cyan-400/90 shadow-[0_0_8px_rgba(34,211,238,0.6)] animate-[bounce_1.1s_ease-in-out_infinite] [animation-delay:0.2s]" />
+                            <span className="inline-block h-2 w-2 rounded-full bg-cyan-400/90 shadow-[0_0_8px_rgba(34,211,238,0.6)] animate-[bounce_1.1s_ease-in-out_infinite] [animation-delay:0.4s]" />
+                        </div>
                     )}
 
+                    {!isSpeaking && !thinking && (
+                        <div className={`transition-all duration-500 ease-in-out ${mouthClass[expression]}`}></div>
+                    )}
                 </div>
             </div>
         </div>
